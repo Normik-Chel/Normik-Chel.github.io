@@ -20,6 +20,108 @@
         </div>
     </div>
 
+    <script>
+        (function() {
+            const CAPTCHA_I18N = {
+                ru: {
+                    pageTitle: 'Подтвердите, что вы не робот | Normik-Chel',
+                    heading: 'Добро пожаловать на сайт Normik-Chel!',
+                    description: 'Пожалуйста, подтвердите, что вы не робот, чтобы продолжить.',
+                    note: 'Если капча не отображается, пожалуйста, обновите страницу или проверьте блокировщики рекламы.',
+                    toggleBtn: 'EN',
+                    errors: {
+                        failed: 'Проверка капчи не пройдена. Попробуйте ещё раз.',
+                        expired: 'Время проверки истекло. Пройдите капчу заново.',
+                        network: 'Ошибка сети при проверке капчи. Проверьте подключение или VPN.'
+                    }
+                },
+                en: {
+                    pageTitle: 'Verify you are not a robot | Normik-Chel',
+                    heading: 'Welcome to Normik-Chel!',
+                    description: 'Please verify that you are not a robot to continue.',
+                    note: 'If the captcha does not appear, please refresh the page or check your ad blockers.',
+                    toggleBtn: 'RU',
+                    errors: {
+                        failed: 'Captcha verification failed. Please try again.',
+                        expired: 'Verification expired. Please complete the captcha again.',
+                        network: 'Network error while verifying captcha. Check your connection or VPN.'
+                    }
+                }
+            };
+
+            function getBrowserLanguage() {
+                const lang = (navigator.language || navigator.userLanguage || 'ru').toLowerCase();
+                return lang.startsWith('en') ? 'en' : 'ru';
+            }
+
+            let currentLang = localStorage.getItem('userLang') || getBrowserLanguage();
+            let lastErrorKey = null;
+
+            function applyCaptchaLanguage(lang) {
+                currentLang = lang === 'en' ? 'en' : 'ru';
+                localStorage.setItem('userLang', currentLang);
+                document.documentElement.lang = currentLang;
+
+                const dict = CAPTCHA_I18N[currentLang];
+                document.title = dict.pageTitle;
+
+                const h1 = document.querySelector('.captcha-box h1');
+                const desc = document.querySelector('.captcha-box > p:not(.error-message):not(.note)');
+                const note = document.querySelector('.captcha-box .note');
+                const btn = document.getElementById('captcha-lang-toggle');
+                const errorEl = document.getElementById('errorMsg');
+
+                if (h1) h1.textContent = dict.heading;
+                if (desc) desc.textContent = dict.description;
+                if (note) note.textContent = dict.note;
+                if (btn) btn.textContent = dict.toggleBtn;
+
+                if (errorEl && lastErrorKey && dict.errors[lastErrorKey]) {
+                    errorEl.textContent = dict.errors[lastErrorKey];
+                }
+
+                window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } }));
+            }
+
+            window.getSiteLang = function() {
+                return currentLang;
+            };
+
+            window.setCaptchaError = function(errorKeyOrText) {
+                const errorEl = document.getElementById('errorMsg');
+                if (!errorEl) return;
+                const dict = CAPTCHA_I18N[currentLang];
+                if (dict.errors[errorKeyOrText]) {
+                    lastErrorKey = errorKeyOrText;
+                    errorEl.textContent = dict.errors[errorKeyOrText];
+                } else {
+                    lastErrorKey = null;
+                    errorEl.textContent = errorKeyOrText || '';
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const box = document.querySelector('.captcha-box');
+                if (box && !document.getElementById('captcha-lang-toggle')) {
+                    const wrap = document.createElement('div');
+                    wrap.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:12px;';
+
+                    const btn = document.createElement('button');
+                    btn.id = 'captcha-lang-toggle';
+                    btn.type = 'button';
+                    btn.style.cssText = 'background:#5d755d;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;';
+                    btn.addEventListener('click', () => {
+                        applyCaptchaLanguage(currentLang === 'ru' ? 'en' : 'ru');
+                    });
+
+                    wrap.appendChild(btn);
+                    box.prepend(wrap);
+                }
+
+                applyCaptchaLanguage(currentLang);
+            });
+        })();
+    </script>
     <script src="captcha-script.js"></script>
 </body>
 </html>
