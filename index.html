@@ -211,6 +211,7 @@
         .buzz { animation: buzz 0.5s infinite; }
 
         /* Цвета кнопок остаются прежними даже в тёмной теме */
+        .bereal { background-color: #000000; color: #ffffff !important; border: 1px solid #333333; }
         .telegram { background-color: #3b5bdb; }
         .discord { background-color: #7048e8; }
         .instagram { background-color: #f783ac; }
@@ -261,6 +262,10 @@
         <!-- ОСТАЛЬНОЙ КОНТЕНТ БЕЗ ИЗМЕНЕНИЙ -->
         <h2 id="section-important">Важное</h2>
         <div class="link-grid">
+            <a href="https://bere.al/normikchel" class="link-button bereal blink">
+                <span class="link-text" data-ru="BeReal" data-en="BeReal">BeReal</span>
+                <span class="subtitle" data-ru="Мой профиль в BeReal — залетай!" data-en="My BeReal profile — hop in!">Мой профиль в BeReal — залетай!</span>
+            </a>
             <a href="https://music.line.me/artist/mi000000002483d2ab" class="link-button line-music blink">
                 <span class="link-text" data-ru="Line Music" data-en="Line Music">Line Music</span>
                 <span class="subtitle" data-ru="Слушай мой контент в салатовом стиле!" data-en="Listen to my content in salad style!">Слушай мой контент в салатовом стиле!</span>
@@ -410,6 +415,7 @@
 
         function applyLanguage(lang) {
             currentLang = lang;
+            document.documentElement.lang = lang;
             localStorage.setItem('userLang', lang);
 
             document.getElementById('profile-name').textContent = lang === 'en' ? 'Normik Chel' : 'Нормик Чел';
